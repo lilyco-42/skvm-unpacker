@@ -1,0 +1,15 @@
+[package]
+name = "skvm-unpacker"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/lilyco-42/skvm-unpacker"
+description = "Static SkVM ELF inspector, thunk/table extractor, and bytecode stream decryptor"
+
+[dependencies]
+clap = { version = "4.6", features = ["derive"] }
+object = { version = "0.39", default-features = false, features = ["read_core", "elf", "std"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
