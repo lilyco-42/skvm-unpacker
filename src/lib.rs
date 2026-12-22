@@ -45,6 +45,7 @@ pub struct SkvmBytecode {
     pub encrypted: bool,
     pub sha256: String,
     pub seed: String,
+    pub register_mask: u32,
     pub decrypted_sha256: String,
     pub low_bytes: usize,
 }
@@ -219,6 +220,7 @@ fn table_for(view: &ElfView<'_>, table_address: u64, integrity_key: u64) -> Opti
         .filter(|b| !b.is_ascii_graphic() && !b.is_ascii_whitespace())
         .count();
     let seed = derive_seed(rva, encoded_len, integrity_key);
+    let register_mask = ((seed >> 37) % 31 + 1) as u32;
     let decrypted = decrypt_stream(bytes, rva, seed);
     let low_bytes = decrypted.iter().filter(|b| **b <= 0x1f).count();
     Some(SkvmBytecode {
@@ -228,6 +230,7 @@ fn table_for(view: &ElfView<'_>, table_address: u64, integrity_key: u64) -> Opti
         encrypted: non_printable * 4 > bytes.len(),
         sha256: sha256_hex(bytes),
         seed: format!("{seed:#x}"),
+        register_mask,
         decrypted_sha256: sha256_hex(&decrypted),
         low_bytes,
     })
@@ -407,5 +410,7 @@ mod tests {
         assert_eq!(derive_seed(0xd44044, 61849, key), 0x4e91_0a3b_7e13_8d85);
         let dec = decrypt_stream(&[0x00; 8], 0xd3bd70, 0x55a8_921f_1055_738d);
         assert_eq!(dec.len(), 8);
+        let seed = 0x55a8_921f_1055_738d;
+        assert_eq!(((seed >> 37) % 31 + 1) as u32, 13);
     }
 }

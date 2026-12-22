@@ -40,4 +40,6 @@ plain = cipher ^ key
 
 ## Remaining work
 
-The decrypted stream contains opcode tokens transformed through an S-box at RVA `0xd3a660` and a pair of 256-entry branch tables. Operand bytes are bit-packed; values `0..31` represent registers XORed with a per-table register mask. A full devirtualizer still needs the opcode-to-handler map and operand layouts.
+The decrypted stream contains opcode tokens transformed through an S-box at RVA `0xd3a660` and a pair of 256-entry branch tables. Operand bytes are bit-packed; values `0..31` represent registers XORed with a per-table register mask (`(seed >> 37) % 31 + 1`; e.g. 13/8/19/20 for the four sample tables).
+
+Observed handler classes: ~30 unique handlers, one dispatch point (`0xd28914` in the sample). Opcode `0x3f` is a native AArch64 escape: the next 4 bytes are a raw AArch64 instruction word (e.g. `0xfc190fe8` = `str d8, [sp, #-0x70]!`). Other opcodes encode register/base fields plus immediates or selectors; a full devirtualizer still needs the opcode-to-handler map and operand layouts.
