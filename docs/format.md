@@ -43,3 +43,17 @@ plain = cipher ^ key
 The decrypted stream contains opcode tokens transformed through an S-box at RVA `0xd3a660` and a pair of 256-entry branch tables. Operand bytes are bit-packed; values `0..31` represent registers XORed with a per-table register mask (`(seed >> 37) % 31 + 1`; e.g. 13/8/19/20 for the four sample tables).
 
 Observed handler classes: ~30 unique handlers, one dispatch point (`0xd28914` in the sample). Opcode `0x3f` is a native AArch64 escape: the next 4 bytes are a raw AArch64 instruction word (e.g. `0xfc190fe8` = `str d8, [sp, #-0x70]!`). Other opcodes encode register/base fields plus immediates or selectors; a full devirtualizer still needs the opcode-to-handler map and operand layouts.
+
+## Verified token examples (from Unicorn probing)
+
+| SBOX opcode | Bytes after SBOX | Observed effect |
+|---|---|---|
+| `0x3f` | 4 raw bytes | native AArch64 escape, e.g. `str d8,[sp,#-0x70]!` |
+| `0x16` | 3 reg bytes + mode byte + u64 LE immediate | store pair (`stp`) at `[base + imm]` |
+| `0x04` | 2 reg bytes + u64 LE immediate | add immediate (`rd = rn + imm`) |
+| `0x05` | 2 reg bytes + u64 LE immediate | subtract immediate (`rd = rn - imm`) |
+| `0x17` | branch operand | VM control flow branch (changes next bytecode offset) |
+| `0x28` | none | exits VM and returns to guest target |
+| `0x0e`, `0x1c`, `0x26`, `0x08`, `0x3c`, `0x3b` | small register fields | ALU/move operations on one or two guest registers |
+
+Register fields store `reg ^ register_mask` and must be `<= 0x1f` after stream decryption. Handler selection also depends on offset parity; the two 256-entry branch tables at `0xd3a7b4` / `0xd3abb4` encode the same opcode classes, with parity variants for a few opcodes (`0x06..0x0a`, `0x3f`).
