@@ -410,7 +410,7 @@ mod tests {
         assert_eq!(derive_seed(0xd44044, 61849, key), 0x4e91_0a3b_7e13_8d85);
         let dec = decrypt_stream(&[0x00; 8], 0xd3bd70, 0x55a8_921f_1055_738d);
         assert_eq!(dec.len(), 8);
-        let seed = 0x55a8_921f_1055_738d;
+        let seed: u64 = 0x55a8_921f_1055_738d;
         assert_eq!(((seed >> 37) % 31 + 1) as u32, 13);
     }
 }
