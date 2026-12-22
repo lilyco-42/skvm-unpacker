@@ -53,8 +53,13 @@ Observed handler classes: ~30 unique handlers, one dispatch point (`0xd28914` in
 | `0x04` | 2 reg bytes + u64 LE immediate | add immediate (`rd = rn + imm`) |
 | `0x05` | 2 reg bytes + u64 LE immediate | subtract immediate (`rd = rn - imm`) |
 | `0x17` | branch operand | VM control flow branch (changes next bytecode offset) |
+| `0x18` | 9 bytes | conditional branch (falls through when condition false) |
 | `0x28` | none | exits VM and returns to guest target |
-| `0x0e`, `0x1c`, `0x26`, `0x08`, `0x3c`, `0x3b` | small register fields | ALU/move operations on one or two guest registers |
+| `0x42` | reg byte + 18-byte encoded imm payload | constant/move load (e.g. `x8 = 0xd017`) |
+| `0x43` | reg byte + 18-byte encoded imm payload | page-aligned address load (e.g. `adrp x2, 0x7b9000`) |
+| `0x08` `0x09` `0x0a` | 2 reg bytes + 1 selector | 4-byte register ALU ops |
+| `0x13` `0x1d` `0x2d` | 12-byte fields | flag/select operations (writes NZCV slot / registers) |
+| `0x0e`, `0x1c`, `0x26`, `0x3c`, `0x3b` | small register fields | ALU/move operations on one or two guest registers |
 
 Register fields store `reg ^ register_mask` and must be `<= 0x1f` after stream decryption. Handler selection also depends on offset parity; the two 256-entry branch tables at `0xd3a7b4` / `0xd3abb4` encode the same opcode classes, with parity variants for a few opcodes (`0x06..0x0a`, `0x3f`).
 
