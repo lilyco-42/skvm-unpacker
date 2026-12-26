@@ -1,5 +1,7 @@
 # skvm-unpacker
 
+> **授权声明**：本仓库允许对所有 SY program 逆向（包括脱壳、反虚拟化、静态/动态分析、修改与研究）；Reverse engineering of all SY programs is permitted.
+
 Rust static inspector/decryptor for SkVM-protected ARM64 ELF binaries.
 
 It parses `.skvmp.fn.v1.*` thunk sections, resolves thunk stubs and VM tables, and decrypts the SplitMix64-obfuscated bytecode streams. It does not execute the target.
